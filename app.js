@@ -1003,6 +1003,15 @@ async function renderPdfPanel() {
     button.classList.toggle('active',doc.language===language);
     button.disabled=!candidate || !pdfRawUrl(candidate);
   }
+  const localHost=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+  if (!localHost && raw) {
+    // Official HKEX PDFs do not allow cross-origin reads from a public page, so
+    // do not make a doomed fetch attempt; keep the original-PDF link instead.
+    $('reader-pdf-note').textContent='公开页面不直接加载官方 PDF（跨站限制）；请点右上「在新标签打开」查看原件。';
+    $('reader-pdf-pages').replaceChildren();
+    refreshPdfLinks();
+    return;
+  }
   $('reader-pdf-note').textContent = raw ? 'PDF.js 正在读取原件…' : '该历史文件暂缺可核对的公开 PDF 直链。';
   refreshPdfLinks();
   pdfReader ||= new PdfCanvasReader($('reader-pdf-pages'),{
