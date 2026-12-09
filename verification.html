@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>官方新上市报告核对 · HK IPO Atlas</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=reader12">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" style="text-decoration:none;color:inherit">
+      <span class="monogram">HK</span>
+      <div>
+        <strong>IPO Atlas</strong>
+        <small>官方新上市报告 · 完整性核对</small>
+      </div>
+    </a>
+    <nav class="top-nav" aria-label="视图切换">
+      <a class="nav-btn" href="./">资料库总览</a>
+      <a class="nav-btn" href="hkipo-index.html">核心资料</a>
+      <span class="nav-btn active">官方核对</span>
+    </nav>
+    <div id="verify-stamp" class="muted">正在读取核对数据…</div>
+  </header>
+
+  <main class="verify-main">
+    <section class="verify-hero">
+      <h1>官方新上市报告（Excel）× 本机招股书归档</h1>
+      <p id="verify-period" class="hint">正在读取…</p>
+      <div id="verify-cards" class="verify-cards"></div>
+      <p id="verify-conclusion" class="verify-conclusion"></p>
+      <div class="verify-actions">
+        <a id="verify-excel" class="btn primary" href="#" hidden>下载核对 Excel</a>
+        <a class="btn subtle" href="./">返回招股书资料库</a>
+        <a class="btn subtle" href="https://www1.hkexnews.hk/app/appyearlyindex.html?lang=en&year=2026" target="_blank" rel="noopener noreferrer">官方申请索引</a>
+        <a class="btn subtle" href="https://www2.hkexnews.hk/New-Listings/New-Listing-Information/Main-Board?sc_lang=zh-HK" target="_blank" rel="noopener noreferrer">官方新上市资料页</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="verify-section-head">
+        <h2>官方报告逐家对照 <small id="verify-count" class="hint"></small></h2>
+        <p class="hint">官方 Excel 每一家上市公司为一行；「来源」列写明官方年表行号，以及本机文件取自哪个渠道：<strong>上市申请页</strong>（路径含 <code>/app/sehk/</code>，申请版本 AP／聆讯后资料 PHIP）或<strong>上市公司资料</strong>（路径含 <code>/listedco/listconews/</code>，正式招股章程的上市版本，以及已上市公司的 AP／PHIP）。点页数进入阅读器，点「原件」打开官方 PDF。</p>
+      </div>
+      <div class="verify-toolbar">
+        <label>年份 <select id="verify-year"><option value="">全部</option></select></label>
+        <label>核对结果 <select id="verify-status"><option value="">全部</option></select></label>
+        <label>查找 <input id="verify-query" type="search" placeholder="股票代码、公司名、原因"></label>
+      </div>
+      <div class="table-wrap">
+        <table class="doc-table verify-table">
+          <thead>
+            <tr>
+              <th style="width:6%">代码</th>
+              <th style="width:20%">公司</th>
+              <th style="width:8%">上市日期</th>
+              <th style="width:8%">招股章程日期</th>
+              <th style="width:15%">来源 / 取得方式</th>
+              <th style="width:13%">本机中文</th>
+              <th style="width:13%">本机英文</th>
+              <th style="width:17%">结果 / 原因</th>
+            </tr>
+          </thead>
+          <tbody id="verify-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="verify-section-head">
+        <h2>本机有、官方报告没有 <small id="verify-extra-count" class="hint"></small></h2>
+        <p class="hint">这些是已归档的招股章程，但官方「新上市报告」没有把它们列为上市（全球发售延期／不进行，或上市晚于报告截止日）。每行附官方公告证据。</p>
+      </div>
+      <div class="table-wrap">
+        <table class="doc-table verify-table">
+          <thead>
+            <tr>
+              <th style="width:7%">代码</th>
+              <th style="width:24%">公司</th>
+              <th style="width:12%">招股章程日期</th>
+              <th style="width:9%">语言 / 页数</th>
+              <th style="width:18%">原因</th>
+              <th style="width:30%">官方证据</th>
+            </tr>
+          </thead>
+          <tbody id="verify-extra-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="verify-section-head">
+        <h2>同一公司的较早版本</h2>
+        <p class="hint">官方报告以最后一次招股章程日期为准；本机保留同一公司较早发布的版本，不合并、不覆盖。</p>
+      </div>
+      <div class="table-wrap">
+        <table class="doc-table verify-table">
+          <thead>
+            <tr>
+              <th style="width:7%">代码</th>
+              <th style="width:30%">公司</th>
+              <th style="width:12%">本机日期</th>
+              <th style="width:12%">官方日期</th>
+              <th style="width:8%">语言</th>
+              <th style="width:8%">页数</th>
+              <th style="width:23%">链接</th>
+            </tr>
+          </thead>
+          <tbody id="verify-version-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="verify-section-head">
+        <h2>资料来源与取得方式 <small>点击例子可直接核对官方原文</small></h2>
+        <p class="hint">每份归档文件都追溯到下面四类渠道之一；「来源」列与 Excel 的「來源」列用同一套标签。</p>
+      </div>
+      <div class="table-wrap">
+        <table class="doc-table verify-table">
+          <thead>
+            <tr>
+              <th style="width:15%">渠道</th>
+              <th style="width:24%">用来核对什么</th>
+              <th style="width:36%">例子（官方原文）</th>
+              <th style="width:25%">说明</th>
+            </tr>
+          </thead>
+          <tbody id="verify-channel-body"></tbody>
+        </table>
+      </div>
+      <div class="verify-explain">
+        <p><strong>已上市公司：</strong>公司上市后，上市申请页（<code>/app/sehk/</code>）的文件阵列为空，只剩申请编号；正式招股章程的上市版本不在“正在上市”页面，而在<strong>上市公司资料</strong>（<code>/listedco/listconews/</code>）的公告里。已上市公司的 AP／PHIP 同理：例如拿森智能 02261 的 AP（2026-04-29）与 PHIP（2026-07-26）都在上市公司资料中找到，申请页已经查不到。</p>
+        <p><strong>修订／较早版本：</strong>同一公司可能在不同日期发布多次，例如常州微亿智造 03275 在 2026-10-20 与 2026-11-23 各发一版招股章程，官方报告以 11-23 为准；本机两版都保留，并在「同一公司的较早版本」表列出较早那份。</p>
+        <p><strong>申请版本（AP）与上市版本：</strong>AP 是申请阶段的草拟本（“申請版本／Application Proof”），上市版本是正式招股章程（GLOBAL OFFERING／招股章程）；两者分开保存、不互相替代。</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="verify-section-head">
+        <h2>取得方式示例：<span id="verify-example-name">拿森智能 02261</span> <small>申请版本 → 上市版本</small></h2>
+        <p class="hint">同一家公司的三类文件来自不同渠道，点击日期或链接可直接核对官方原文：AP／PHIP 在公司上市前位于上市申请页；上市后申请页清空，改由上市公司资料保存；正式招股章程（上市版本）从一开始就不在申请页。</p>
+      </div>
+      <div class="table-wrap">
+        <table class="doc-table verify-table">
+          <thead>
+            <tr>
+              <th style="width:18%">版本</th>
+              <th style="width:12%">日期</th>
+              <th style="width:35%">中文（来源 + 官方链接）</th>
+              <th style="width:35%">英文（来源 + 官方链接）</th>
+            </tr>
+          </thead>
+          <tbody id="verify-example-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="verify-section-head">
+        <h2>官方来源与核对方法</h2>
+        <p class="hint">官方数字直接读自本机快照的港交所「新上市报告」Excel（中／英各一份，2025 及 2026 年）；本机数字读自阅读器目录与数据库。SHA-256 用于确认快照未被改动。</p>
+      </div>
+      <div class="table-wrap">
+        <table class="doc-table verify-table">
+          <thead>
+            <tr>
+              <th style="width:6%">年份</th>
+              <th style="width:6%">语言</th>
+              <th style="width:36%">官方文件</th>
+              <th style="width:14%">快照时间</th>
+              <th style="width:7%">资料行</th>
+              <th style="width:9%">截止日</th>
+              <th style="width:22%">SHA-256</th>
+            </tr>
+          </thead>
+          <tbody id="verify-source-body"></tbody>
+        </table>
+      </div>
+      <p class="hint">核对规则：① 以官方 Excel 的招股章程日期为准；本机日期若相差 1 日（标题检索记录的是发布时刻）视为同一文件并注明；② 官方无招股章程日期（N/A）者列为介绍上市／转板／De-SPAC，不计入缺失；③ 官方报告未列的本地招股章程，按官方公告标题（延期、不进行、配售结果）或日期是否晚于报告截止日分类。</p>
+    </section>
+  </main>
+  <script src="verification.js?v=1" defer></script>
+</body>
+</html>

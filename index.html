@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>HK IPO Atlas · 港股招股书研究台</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=reader12">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" id="brand-home" role="button" tabindex="0">
+      <span class="monogram">HK</span>
+      <div>
+        <strong>IPO Atlas</strong>
+        <small>香港招股书 · 资料研究台</small>
+      </div>
+    </div>
+    <nav class="top-nav" aria-label="视图切换">
+      <button id="nav-library" type="button" class="nav-btn active">资料库总览</button>
+      <a class="nav-btn" href="verification.html">官方核对</a>
+      <a class="nav-btn" href="hkipo-index.html">核心资料</a>
+      <button id="nav-reader" type="button" class="nav-btn" hidden>正在阅读：<span id="nav-reader-title"></span></button>
+    </nav>
+    <div id="stats" class="muted">正在读取目录…</div>
+  </header>
+
+  <!-- 视图 1：资料库总览与检索台 -->
+  <main id="view-library" class="library-view">
+    <!-- 全局复合搜索栏 -->
+    <section class="search-hero" aria-label="全局检索">
+      <form id="search-form" class="search-bar">
+        <div class="mode-switch" role="radiogroup" aria-label="搜索模式">
+          <button type="button" id="mode-metadata" class="mode-btn active" data-mode="metadata">目录与机构</button>
+          <button type="button" id="mode-full" class="mode-btn" data-mode="full">全库正文（逐页）</button>
+        </div>
+        <div class="search-input-wrap">
+          <input id="query" type="search" placeholder="输入公司名、股票代码、保荐人、会计师，或切换「全库正文」检索条款（支持引号短语）…" autocomplete="off">
+          <button type="submit" id="search-btn" class="btn primary">搜索</button>
+          <button type="button" id="cancel-search" class="btn danger" hidden>停止</button>
+        </div>
+      </form>
+      <div class="search-feedback">
+        <span id="search-status" role="status" aria-live="polite" class="hint">目录搜索即时生效；切换「全库正文」后，将优先在左侧筛选范围内逐页扫描。</span>
+        <div id="search-progress-wrap" class="progress-wrap" hidden>
+          <div id="search-progress-bar" class="progress-bar"></div>
+        </div>
+      </div>
+    </section>
+
+    <details class="reference-card" id="glossary">
+      <summary>文件类型与规则缩写说明（AP、PHIP、18A、18C 等）</summary>
+      <div class="glossary-grid">
+        <div><strong>AP</strong><span>Application Proof，上市申请版本；属于草拟文件，内容可再修订。</span></div>
+        <div><strong>Updated AP / Re-submission AP</strong><span>更新申请版本 / 再次递交申请版本；应与首次 AP 分开保存。</span></div>
+        <div><strong>PHIP</strong><span>Post Hearing Information Pack，聆讯后资料集；仍非最终正式招股书。</span></div>
+        <div><strong>Prospectus</strong><span>正式招股书，发行阶段公布的上市文件。</span></div>
+        <div><strong>ListingDocument / Supplement</strong><span>介绍上市或转板文件 / 补充招股书；不应混作普通首次公开招股书。</span></div>
+        <div><strong>CN / EN</strong><span>中文 / 英文文本。缺少一版表示当前归档未找到同申请、日期及阶段的对应文件。</span></div>
+        <div><strong>18A / 18C</strong><span>主板生物科技公司 / 特专科技公司上市规则章节；本库标签为待复核识别结果。</span></div>
+      </div>
+      <p class="hint">定义依据：<a href="https://www.hkex.com.hk/Global/Exchange/FAQ/List-with-HKEX?sc_lang=en" target="_blank" rel="noopener noreferrer">港交所 AP/PHIP 问答</a> · <a href="https://en-rules.hkex.com.hk/entiresection/5193" target="_blank" rel="noopener noreferrer">第 18A 章</a> · <a href="https://en-rules.hkex.com.hk/rulebook/chapter-18c-specialist-technology-companies" target="_blank" rel="noopener noreferrer">第 18C 章</a></p>
+    </details>
+
+    <!-- 分类汇总看板 -->
+    <section class="dashboard" aria-label="分类汇总看板">
+      <div class="dashboard-head">
+        <h2>资料库分类汇总</h2>
+        <button id="toggle-dashboard" type="button" class="btn subtle small">收起看板</button>
+      </div>
+      <div id="dashboard-body" class="dashboard-body">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">收录文件总数</span>
+            <strong id="kpi-total" class="kpi-value">—</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">当前筛选命中</span>
+            <strong id="kpi-filtered" class="kpi-value accent">—</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">语言分布</span>
+            <strong id="kpi-lang" class="kpi-value small-val">—</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">覆盖中介机构（去重）</span>
+            <strong id="kpi-institutions" class="kpi-value small-val">—</strong>
+          </div>
+        </div>
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3>文件类型分布 <small>点击联动筛选</small></h3>
+            <div id="chart-kind" class="bar-list"></div>
+          </div>
+          <div class="chart-card">
+            <h3>Top 申报会计师 <small>点击联动筛选</small></h3>
+            <div id="chart-accountants" class="bar-list"></div>
+          </div>
+          <div class="chart-card">
+            <h3>Top 保荐券商 <small>点击联动筛选</small></h3>
+            <div id="chart-sponsors" class="bar-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <details class="dashboard coverage-panel" id="coverage-panel" aria-label="统计范围与缺失版本">
+      <summary>统计口径与缺失文件 <span id="coverage-heading" class="hint">展开查看明细</span></summary>
+      <div class="coverage-detail">
+      <p id="coverage-period" class="hint">正在读取统计时间…</p>
+      <div id="coverage-summary" class="coverage-summary"></div>
+      <div id="coverage-legend" class="coverage-legend"></div>
+      <p class="hint">每个缺失语言版本只归入一类待核原因：<strong>本地尚未配对</strong>（官方索引未见该语言记录，本机也没有可配对文件）、<strong>来源记录没有直链</strong>（官方索引有记录但未提供下载链接）、<strong>已有直链待下载</strong>（官方已给直链，尚未下载完成）、<strong>下载失败</strong>（已尝试下载但失败，附错误摘要）。同一企业其他阶段或日期的已归档版本会列在“来源”列作为入口，并标明阶段与日期。原因按当前记录推断，不等于证明文件从未发布；“待补齐版本组”按同一次申请、文件类型及日期计数。</p>
+      <div class="coverage-controls">
+        <label>查找缺失记录 <input id="coverage-query" type="search" placeholder="公司名、代码、类型、原因"></label>
+        <label>缺失情况 <select id="coverage-filter"><option value="">全部</option><option value="both">中英文均未归档</option><option value="CN">中文版缺失</option><option value="EN">英文版缺失</option></select></label>
+      </div>
+      <p id="coverage-count" class="hint"></p>
+      <div class="table-wrap"><table class="doc-table coverage-table"><thead><tr><th>企业 / 代码</th><th>阶段与日期</th><th>已归档</th><th>缺失语言</th><th>待核原因（四类）</th><th>来源 / 可读版本</th></tr></thead><tbody id="coverage-body"></tbody></table></div>
+      <button id="coverage-more" type="button" class="btn subtle small" hidden>显示更多</button>
+      <details id="special-listings" class="special-listings"><summary>特殊上市方式：官方招股章程日期标注 N/A 的记录</summary><div id="special-listings-body"></div></details>
+      </div>
+    </details>
+
+    <!-- 主工作区：左侧多维筛选 + 右侧表格/全文命中 -->
+    <div class="workspace">
+      <aside class="filter-panel" aria-label="多维筛选">
+        <div class="panel-head">
+          <h2>多维筛选</h2>
+          <button id="reset-filters" type="button" class="link-btn">重置全部</button>
+        </div>
+        <div class="filter-group">
+          <label for="name-filter">公司名称 / 代码</label>
+          <input id="name-filter" type="search" placeholder="中文、英文或代码">
+        </div>
+        <div class="filter-group">
+          <label for="institution-filter">中介机构</label>
+          <input id="institution-filter" type="search" placeholder="会计师 / 保荐人 / 律师">
+        </div>
+        <div class="filter-group">
+          <label for="language-filter">语言</label>
+          <select id="language-filter"><option value="">全部语言</option></select>
+        </div>
+        <div class="filter-group">
+          <label for="kind-filter">文件类型</label>
+          <select id="kind-filter"><option value="">全部类型</option></select>
+        </div>
+        <div class="filter-group">
+          <label for="industry-filter">行业分类</label>
+          <select id="industry-filter"><option value="">全部行业</option></select>
+        </div>
+        <div class="filter-group">
+          <label for="rule-filter">上市规则</label>
+          <select id="rule-filter"><option value="">全部规则</option></select>
+        </div>
+        <div class="filter-group">
+          <label for="sort-select">排序方式</label>
+          <select id="sort-select">
+            <option value="date-desc">发布日期（最新优先）</option>
+            <option value="date-asc">发布日期（最早优先）</option>
+            <option value="title-asc">公司名称（A-Z）</option>
+          </select>
+        </div>
+      </aside>
+
+      <section class="content-area">
+        <div id="active-filters" class="active-filters" hidden></div>
+
+        <!-- 结构化目录表格 -->
+        <div id="table-section" class="card table-card">
+          <div class="table-toolbar">
+            <span>共 <strong id="table-count">0</strong> 个披露版本</span>
+            <span class="hint">同一版本的中英文同列；「打开」进入阅览室</span>
+          </div>
+          <div class="table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th style="width:28%">公司名称 / 代码</th>
+                  <th style="width:12%">语言 · 类型</th>
+                  <th style="width:11%">发布日期</th>
+                  <th style="width:14%">行业 / 规则</th>
+                  <th style="width:14%">保荐券商</th>
+                  <th style="width:11%">申报会计师</th>
+                  <th style="width:10%">操作</th>
+                </tr>
+              </thead>
+              <tbody id="doc-tbody"></tbody>
+            </table>
+          </div>
+          <div id="pagination" class="pagination"></div>
+        </div>
+
+        <!-- 全文检索结果区 -->
+        <div id="search-results-section" class="card results-card" hidden>
+          <div class="table-toolbar">
+            <span>正文命中结果：<strong id="result-count">0</strong></span>
+            <button id="back-to-table" type="button" class="btn subtle small">返回文件列表</button>
+          </div>
+          <div id="result-list" class="result-list"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- 视图 2：沉浸式招股书阅览室 -->
+  <section id="view-reader" class="reader-view" hidden aria-label="文档阅览室">
+    <div class="reader-topbar">
+      <button id="reader-back" type="button" class="btn subtle">← 返回资料库</button>
+      <div id="reader-header" class="reader-header"></div>
+    </div>
+    <div class="reader-modebar" role="group" aria-label="阅读模式">
+      <button id="reader-mode-dual" type="button" class="mode-btn">中英对照</button>
+      <button id="reader-mode-pdf" type="button" class="mode-btn active">正文 + PDF 原件</button>
+      <button id="reader-mode-original" type="button" class="mode-btn">纯 PDF 原件</button>
+      <button id="reader-toc-toggle" type="button" class="btn subtle small">收起章节</button>
+      <button id="reader-tools-toggle" type="button" class="btn subtle small" hidden>显示工具栏</button>
+      <button id="reader-sync-toggle" type="button" class="btn subtle small" hidden>同步滚动：开</button>
+      <span id="reader-mode-note" class="hint">PDF 页码为实际页码；两种语言各自翻页。</span>
+    </div>
+    <div id="reader-layout" class="reader-layout">
+      <aside id="reader-toc" class="reader-toc" aria-label="章节目录"><div class="toc-head"><strong>章节目录</strong><div id="toc-language-switch" class="toc-language-switch"><button type="button" data-language="CN" class="active">中文</button><button type="button" data-language="EN">英文</button><button type="button" data-language="BOTH">雙語</button></div></div><nav id="reader-toc-list"></nav></aside>
+      <aside class="reader-sidebar">
+        <div class="filter-group">
+          <label for="page-select">PDF 原始页码跳转</label>
+          <select id="page-select"></select>
+        </div>
+        <div class="filter-group">
+          <label for="document-query">本文件内搜索</label>
+          <input id="document-query" type="search" placeholder="关键词 / &quot;完整短语&quot;">
+          <div class="match-actions">
+            <button id="previous-match" type="button" class="btn subtle small" disabled>上个命中</button>
+            <button id="next-match" type="button" class="btn subtle small" disabled>下个命中</button>
+          </div>
+          <p id="document-find-status" class="hint" role="status"></p>
+        </div>
+        <div id="reader-meta" class="reader-meta"></div>
+      </aside>
+      <div id="reader-stage" class="reader-stage">
+        <article id="reader-body" class="reader-body" tabindex="-1"></article>
+        <article id="reader-pair" class="reader-body reader-secondary" hidden>
+          <div class="pair-toolbar"><strong id="reader-pair-label">对应语言版本</strong><label>PDF 页 <select id="pair-page-select"></select></label></div>
+          <div id="reader-pair-body"></div>
+        </article>
+        <section id="reader-pdf" class="reader-pdf" hidden aria-label="PDF 原件">
+          <div class="pair-toolbar"><strong>原始 PDF</strong><div class="pdf-controls"><label>PDF 页 <input id="pdf-page-number-input" type="number" min="1" value="1" aria-label="PDF 实际页码"></label><div id="pdf-language-switch" class="pdf-language-switch" role="group" aria-label="原件语言" hidden><button id="pdf-language-cn" type="button">中文 PDF</button><button id="pdf-language-en" type="button">英文 PDF</button></div><button id="pdf-zoom-out" type="button" class="btn subtle small" aria-label="缩小 PDF">−</button><button id="pdf-fit-width" type="button" class="btn subtle small">适应宽度</button><span id="pdf-zoom-label">100%</span><button id="pdf-zoom-in" type="button" class="btn subtle small" aria-label="放大 PDF">＋</button><a id="reader-pdf-open" target="_blank" rel="noopener noreferrer">在新标签打开 ↗</a></div></div>
+          <p id="reader-pdf-note" class="hint"></p>
+          <div id="reader-pdf-pages" class="pdf-scroll" tabindex="0" aria-label="PDF 页面"></div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- 右侧滑出：企业基本档案抽屉 -->
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+  <aside id="detail-drawer" class="drawer" hidden aria-label="企业基本档案">
+    <div class="drawer-head">
+      <h2>企业基本档案</h2>
+      <button id="drawer-close" type="button" class="icon-btn" aria-label="关闭">✕</button>
+    </div>
+    <div id="drawer-content" class="drawer-content"></div>
+  </aside>
+
+  <script type="module" src="app.js?v=reader12"></script>
+</body>
+</html>
